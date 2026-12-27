@@ -26,5 +26,16 @@ Check [elvader.se/api](https://elvader.se/api) for the complete list of endpoint
 
 ```bash
 curl -s https://elvader.se/api/v1/kommun/kiruna/today.json | jq .
-```  
+```
 
+---
+
+## Examples
+
+Each example fetches today's `totalpris` for one municipality. Change `kiruna` to any `slug` in [kommuner.json](https://elvader.se/api/v1/kommuner.json).
+
+- [`examples/home-assistant.yaml`](examples/home-assistant.yaml): sensor with the current price for Home Assistant
+- [`examples/fetch-totalpris.py`](examples/fetch-totalpris.py): Python, standard library only
+- [`examples/fetch-totalpris.js`](examples/fetch-totalpris.js): JavaScript for Node 18+, no packages
+
+Prices are in öre/kWh including VAT. Please fetch a file at most every five minutes. [elvader.se/api](https://elvader.se/api) is always the up-to-date documentation.

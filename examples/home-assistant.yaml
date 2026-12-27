@@ -1,0 +1,31 @@
+# Elväder: current total electricity price in Home Assistant.
+# Spot price + grid transfer fee + energy tax, incl. VAT, in öre/kWh.
+#
+# 1. Paste this into configuration.yaml. If you already have a "sensor:" line,
+#    add only the part below it.
+# 2. Change "kiruna" in resource, name and unique_id to your own municipality,
+#    for example "stockholm" or "malmo". All 290 are listed under "slug" here:
+#    https://elvader.se/api/v1/kommuner.json
+# 3. Restart Home Assistant.
+
+sensor:
+  - platform: rest
+    name: "Elpris nu Kiruna"
+    unique_id: elvader_kiruna
+    resource: https://elvader.se/api/v1/kommun/kiruna/today.json
+    # The price changes every 15 minutes, so the sensor can lag by up to 15 minutes.
+    # Use 300 to follow it more closely, but please do not go lower.
+    scan_interval: 900
+    unit_of_measurement: "öre/kWh"
+    state_class: measurement
+    # Unavailable, not an old price, when prices are missing or the file is for another day.
+    availability: >
+      {{ value_json.status == 'ok'
+         and as_datetime(value_json.intervals[0].time_start) <= now()
+         and now() < as_datetime(value_json.intervals[-1].time_end) }}
+    value_template: >
+      {% set t = now() %}
+      {% for q in value_json.intervals or []
+         if as_datetime(q.time_start) <= t < as_datetime(q.time_end) %}
+        {{ q.total_ore_inc_vat | round(1) }}
+      {% endfor %}
